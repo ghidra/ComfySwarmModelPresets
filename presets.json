@@ -1,0 +1,215 @@
+{
+  "flux-1": {
+    "checkpoints": [
+      {
+        "name": "Flux Dev",
+        "filename": "Flux\\flux1-dev.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "Flux Schnell FP8",
+        "filename": "Flux\\flux1-schnell-fp8.safetensors",
+        "resolution": [1024, 1024]
+      }
+    ],
+    "loras": [
+      {
+        "name": "Gundam Launch",
+        "filename": "anime\\Toki_no_-_Gundam_Launch_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Cyberpunk Anime",
+        "filename": "art\\Cyberpunk_Anime_Style_-_Flux-1_D_v1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Hand-Painted Textures",
+        "filename": "art\\Flux_Hand-Painted_Textures_-_V1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Luminous Shadowscape",
+        "filename": "art\\Luminous_Shadowscape_-_V1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "MJanime v3",
+        "filename": "art\\MJanime_Flux_LoRa_v3_Final_-_MJanime_Flux_LoRa_v3-1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Novum Arte",
+        "filename": "art\\Novum_Arte_-_immersive.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Stylized-Chulan",
+        "filename": "art\\Stylized-Chulan_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "YFG Fusion",
+        "filename": "art\\YFG_Fwshn_-Fusion-_-Flux-_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "RoboStyle",
+        "filename": "robot\\RoboStyle_Flux_-_V1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Robot CyberCore",
+        "filename": "robot\\Robot_CyberCore_by_ChronoKnight_-_-FLUX-_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Rogue Giant Robot",
+        "filename": "robot\\rogue_giant_robot_-_V1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      }
+    ],
+    "vaes": [
+      {
+        "name": "Flux AE",
+        "filename": "Flux\\ae.safetensors"
+      }
+    ]
+  },
+  "stable-diffusion-xl-v1": {
+    "checkpoints": [
+      {
+        "name": "Diving Illustrious (Niji+VAE)",
+        "filename": "anime\\Diving-Illustrious_Anime_-_Niji+VAE.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "DreamShaper XL v2.1 Turbo",
+        "filename": "art\\DreamShaper_XL_-_v2-1_Turbo_DPM++_SDE.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "Illustrious-XL v0.1",
+        "filename": "art\\Illustrious-XL_-_v0-1.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "Nevolution XL-IL v2",
+        "filename": "art\\Nevolution_XL-IL_-_v2-base.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "SEMImergeij ILv6VAE",
+        "filename": "art\\SEMImergeij_-_ILv6VAE.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "CyberRealistic Pony v12",
+        "filename": "beauty\\CyberRealistic_Pony_-_v12-0.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "Realism By Stable Yogi v5",
+        "filename": "beauty\\Realism_By_Stable_Yogi_-_v5-0_FP16.safetensors",
+        "resolution": [1024, 1024]
+      },
+      {
+        "name": "PixMania V3",
+        "filename": "isometric_pixels\\Lox's_Mix_-_\u2756_PixMania_\u2756_-_\u2756_PixMania_\u2756_V-3-0.safetensors",
+        "resolution": [1024, 1024]
+      }
+    ],
+    "loras": [
+      {
+        "name": "Xu Er Thick Paint",
+        "filename": "art\\-Style_filter-_Xu_Er_thick_paint_composition_light_texture_enhancement_-_Illustrious.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Shiiro's Styles Niji",
+        "filename": "art\\748cm_-_Shiiro's_Styles_-_Niji_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Cyberpunk BW",
+        "filename": "art\\Cyberpunk_BW_Style_-ichi_sk-_-_V1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Sci-Fi Concept Art",
+        "filename": "art\\Sommo_Sci-Fi_Concept_Art_by_ChronoKnight_-_-FLUX_-_IL-_-_ILLUSTRIOUS_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Glorious Underwear IL v2",
+        "filename": "beauty\\Glorious_Underwear_-Panty-_Pantyhose-_Fishnet-_Etc----_-_IL_-Helper_-_Concept-_-_V2_-_IL.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Tech-Streetwear",
+        "filename": "beauty\\Tech-Streetwear_-_SDXL_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Pixel Art (Illustrious) v5",
+        "filename": "isometric_pixels\\Pixel_Art_Style_-illustrious_by_Skormino-_-_v5-0\ud83d\udd0d.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Pixel Art XL v1.1",
+        "filename": "isometric_pixels\\Pixel_Art_XL_-_v1-1.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Supergiant Isometric Landscapes",
+        "filename": "isometric_pixels\\Supergiant_Isometric_Landscapes_SDXL_-Game_Concept-_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Bipedal Mecha XL",
+        "filename": "robot\\Bipedal_Mecha_XL_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "HeavyTech IL",
+        "filename": "robot\\HeavyTech_-ILXL-_-_ILLUSTRIOUSXL.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "Robot Warrior (Pony)",
+        "filename": "robot\\JNetz_Character_Creator-_Robot_Warrior_-_v1-0_pony.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      },
+      {
+        "name": "MechArmor",
+        "filename": "robot\\Randommaxx_MechArmor_-_v1-0.safetensors",
+        "triggers": [],
+        "default_strength": 1.0
+      }
+    ],
+    "vaes": []
+  }
+}

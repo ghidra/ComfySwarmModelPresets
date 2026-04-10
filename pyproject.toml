@@ -1,0 +1,16 @@
+[project]
+name = "comfyswarmmodelpresets"
+description = "ComfyUI custom nodes: preset-based model/LoRA loaders backed by SwarmUI metadata"
+version = "0.1.0"
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/REPLACE_ME/ComfySwarmModelPresets"
+
+[tool.comfy]
+PublisherId = "REPLACE_ME"
+DisplayName = "ComfySwarm Model Presets"
+Icon = ""
