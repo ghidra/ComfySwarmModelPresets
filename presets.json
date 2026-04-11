@@ -176,7 +176,7 @@
       {
         "name": "Pixel Art XL v1.1",
         "filename": "isometric_pixels\\Pixel_Art_XL_-_v1-1.safetensors",
-        "triggers": [],
+        "triggers": ["pixel art"],
         "default_strength": 1.0
       },
       {
