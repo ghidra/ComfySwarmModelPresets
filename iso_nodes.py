@@ -45,7 +45,7 @@ class IsoNormalFromDepth:
             "required": {
                 "depth": ("IMAGE",),
                 "depth_scale": ("FLOAT", {
-                    "default": 1.0, "min": 0.01, "max": 100.0, "step": 0.01,
+                    "default": 10.0, "min": 0.01, "max": 500.0, "step": 0.5,
                     "tooltip": "Scale factor for depth values before gradient computation. "
                                "Higher = more pronounced normals."
                 }),
@@ -53,6 +53,17 @@ class IsoNormalFromDepth:
                     "default": 1, "min": 0, "max": 10, "step": 1,
                     "tooltip": "Gaussian blur radius applied to depth before gradient. "
                                "Smooths noisy depth. 0 = no blur."
+                }),
+                "detail_boost": ("FLOAT", {
+                    "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.05,
+                    "tooltip": "Unsharp-mask strength on depth before normals. Amplifies "
+                               "local surface detail (bumps, edges) vs overall slope. "
+                               "0 = off, 0.5 = moderate, 1.0 = aggressive."
+                }),
+                "auto_normalize": ("BOOLEAN", {
+                    "default": True,
+                    "tooltip": "Stretch depth to full [0,1] range before processing. "
+                               "Essential when Depth Anything output has narrow dynamic range."
                 }),
             }
         }
@@ -62,13 +73,27 @@ class IsoNormalFromDepth:
     FUNCTION = "compute"
     CATEGORY = CATEGORY
 
-    def compute(self, depth: torch.Tensor, depth_scale: float, blur_radius: int):
-        # depth shape: (B, H, W, C) — ComfyUI IMAGE format
-        # Take first channel as the depth value
+    def compute(self, depth: torch.Tensor, depth_scale: float, blur_radius: int,
+                detail_boost: float, auto_normalize: bool):
         batch_results = []
 
         for i in range(depth.shape[0]):
             d = depth[i, :, :, 0].cpu().numpy().astype(np.float32)
+
+            # Auto-normalize: stretch depth to full [0, 1] range
+            if auto_normalize:
+                dmin, dmax = d.min(), d.max()
+                if dmax - dmin > 1e-8:
+                    d = (d - dmin) / (dmax - dmin)
+
+            # Detail boost: unsharp mask on depth to amplify local surface variation
+            if detail_boost > 0:
+                # Large-radius blur captures the "overall slope"
+                low_freq = _gaussian_blur(d, radius=8)
+                # High-frequency detail = original minus low-frequency
+                high_freq = d - low_freq
+                # Amplify detail and recombine
+                d = d + high_freq * detail_boost * 5.0
 
             # Optional Gaussian blur to smooth noisy depth
             if blur_radius > 0:
@@ -77,15 +102,10 @@ class IsoNormalFromDepth:
             # Scale depth
             d = d * depth_scale
 
-            h, w = d.shape
-
-            # Compute screen-space gradients (Sobel-like central differences)
-            # dD/du (horizontal) and dD/dv (vertical)
-            # u = right in screen, v = down in screen
+            # Compute screen-space gradients (central differences)
             du = np.zeros_like(d)
             dv = np.zeros_like(d)
 
-            # Central differences, forward/backward at edges
             du[:, 1:-1] = (d[:, 2:] - d[:, :-2]) / 2.0
             du[:, 0] = d[:, 1] - d[:, 0]
             du[:, -1] = d[:, -1] - d[:, -2]
@@ -94,73 +114,24 @@ class IsoNormalFromDepth:
             dv[0, :] = d[1, :] - d[0, :]
             dv[-1, :] = d[-1, :] - d[-2, :]
 
-            # Camera-space normal: n_cam = normalize(-dD/du, dD/dv, 1)
-            # Sign convention: Depth Anything bright=close (larger value = closer)
-            # -dD/du: positive depth gradient to right means surface tilts away → normal points left
-            # dD/dv: screen v is down, but we want up component, and depth increases toward camera
-            #   so positive dv means surface tilts down → normal tilts up (positive camera-up)
-            #   Wait — let's be precise:
-            #   Camera coords: u=right, v=up, w=into screen (away from camera)
-            #   Screen: x=right (u), y=down (-v)
-            #   depth = distance along -w (bright=close = small w)
-            #   For a surface point, the tangent in u-direction: (1, 0, -dD/du)
-            #   Tangent in v-direction: (0, 1, dD/dv_screen) but v_screen = -v_cam
-            #   Actually let's just use: screen y goes down = -camera_up
-            #   So dD/dy_screen = -dD/dv_cam
-            #
-            #   Tangent_u = (1, 0, -du) in (right, up, -forward) basis
-            #   Tangent_v_screen = (0, -1, -dv) — screen y down
-            #   Normal = Tu × Tv_screen = (1,0,-du) × (0,-1,-dv)
-            #     = (0*(-dv) - (-du)*(-1),  (-du)*0 - 1*(-dv),  1*(-1) - 0*0)
-            #     = (-du, dv, -1)
-            #   Flip to point toward camera (positive z in camera = toward camera):
-            #     (du, -dv, 1)
-            #
-            # But Depth Anything: bright = close = SMALL depth-along-view-direction
-            # So our 'd' is inverted: high value = close = low actual depth
-            # Gradients of d: positive du means "gets closer to the right"
-            # For actual depth (small = close): actual_depth ~ (1 - d) or (-d)
-            # So actual depth gradients are -du, -dv
-            # Normal from actual depth: (actual_du, -actual_dv, 1) = (-du, dv, 1)
-            # Hmm, let me just think about it geometrically:
-            #
-            # For an isometric view looking down from top-right:
-            # A flat floor should give normals pointing straight at camera = (0,0,1) in camera space
-            # A wall facing right in screen should have normal pointing right = (1,0,0) in camera space
-            #
-            # With bright=close depth:
-            # - Flat surface: du=0, dv=0 → normal should be (0,0,1) ✓ for any formula with z=1
-            # - Surface tilting toward camera on the right: du > 0 (brighter on right)
-            #   This surface faces more leftward → normal.x < 0 → use -du for x
-            #
-            # Camera-space normal = normalize(-du, -dv, 1)
-            # Wait, for dv: surface tilting toward camera on bottom of screen:
-            #   dv > 0 (brighter at bottom, since screen y increases downward)
-            #   Surface faces upward in screen → normal.y > 0 in camera up
-            #   Screen down = -camera_up, so dv_screen positive = camera_up negative
-            #   But the depth gets brighter (closer) going down, so the surface leans toward camera
-            #   going down → normal in camera-up direction should be negative (tilts down)
-            #   → use -dv for camera-up component
-            #
-            # Final: n_cam = normalize(-du, -dv, 1) where dv is computed along screen-y-down
-
+            # Camera-space normal: normalize(-du, -dv, 1)
+            # With bright=close depth and screen-y-down convention:
+            # - Flat surface: du=0, dv=0 → (0,0,1) pointing at camera ✓
+            # - Surface closer on right (du>0): normal tilts left → nx = -du ✓
+            # - Surface closer at bottom (dv>0): normal tilts up in screen → ny = -dv ✓
             nx = -du
-            ny = -dv  # screen y is down, this gives camera-up component
+            ny = -dv
             nz = np.ones_like(d)
 
-            # Normalize
             length = np.sqrt(nx*nx + ny*ny + nz*nz)
             length = np.maximum(length, 1e-8)
             nx /= length
             ny /= length
             nz /= length
 
-            # Camera-space normal as column vectors: shape (H, W, 3)
-            # Columns of n_cam: (right, up, -forward_into_scene)
             n_cam = np.stack([nx, ny, nz], axis=-1)  # (H, W, 3)
 
-            # Rotate to world space: n_world = R_cw @ n_cam
-            # R_cw rows map camera axes to world axes
+            # Rotate to world space
             n_world = n_cam @ _R_CW.T  # (H,W,3) @ (3,3) = (H,W,3)
 
             # Encode as RGB: (normal + 1) / 2
@@ -169,7 +140,7 @@ class IsoNormalFromDepth:
 
             batch_results.append(torch.from_numpy(normal_rgb))
 
-        result = torch.stack(batch_results, dim=0)  # (B, H, W, 3)
+        result = torch.stack(batch_results, dim=0)
         return (result,)
 
 
